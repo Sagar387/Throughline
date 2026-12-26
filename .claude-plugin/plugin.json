@@ -1,0 +1,8 @@
+{
+  "name": "throughline",
+  "version": "0.3.0",
+  "description": "A senior engineer beside you: plan before code, know what is happening while it builds, and keep the decisions, diagrams and trade-offs",
+  "author": { "name": "Sagar387" },
+  "repository": "https://github.com/Sagar387/Throughline",
+  "license": "MIT"
+}

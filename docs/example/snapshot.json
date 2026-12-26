@@ -1,0 +1,463 @@
+{
+ "schemaVersion": 1,
+ "project": {
+  "id": "shop-sales",
+  "title": "Shop daily sales",
+  "description": "Upload, store and total each shop's daily sales.",
+  "revision": "Example from a test build",
+  "revisedAt": null,
+  "dataset": "synthetic",
+  "provenance": "docs/example/decision-record.md"
+ },
+ "nodes": [
+  {
+   "id": "G",
+   "type": "goal",
+   "status": "selected",
+   "title": "Daily total per shop",
+   "summary": "Shops upload a CSV; the owner sees totals.",
+   "rationale": "The developer's request.",
+   "alternatives": [],
+   "evidence": [],
+   "provenance": "docs/example/decision-record.md, Starting point",
+   "positions": {
+    "journey": {
+     "x": 0,
+     "y": 160
+    }
+   }
+  },
+  {
+   "id": "D001",
+   "type": "decision",
+   "status": "verified",
+   "title": "Newest file replaces the day",
+   "summary": "Stored rows for that shop and date are swapped.",
+   "rationale": "Developer: \"our tills always export the whole day so far, so the closing file already has everything. no sale ids\"",
+   "alternatives": [
+    "Add new rows by sale ID: the tills have no IDs"
+   ],
+   "evidence": [
+    {
+     "kind": "observed",
+     "text": "Same file twice does not double the total.",
+     "provenance": "python3 -m unittest, Python 3.13.18"
+    }
+   ],
+   "provenance": "docs/example/decision-record.md, D001",
+   "positions": {
+    "journey": {
+     "x": 300,
+     "y": 160
+    }
+   },
+   "question": "What if a shop sends a day twice?"
+  },
+  {
+   "id": "D002",
+   "type": "decision",
+   "status": "implemented",
+   "title": "Secret link per shop",
+   "summary": "The link decides which shop the file belongs to.",
+   "rationale": "Developer: \"cause staff picking the wrong shop would wipe someone elses day\"",
+   "alternatives": [
+    "Shared password and shop list: a wrong pick overwrites another shop"
+   ],
+   "evidence": [
+    {
+     "kind": "observed",
+     "text": "Unknown and replaced links rejected; secret absent from the Python log.",
+     "provenance": "python3 -m unittest, Python 3.13.18"
+    },
+    {
+     "kind": "unverified",
+     "text": "Caddy log filter.",
+     "provenance": "not run: Caddy not available here"
+    }
+   ],
+   "provenance": "docs/example/decision-record.md, D002",
+   "positions": {
+    "journey": {
+     "x": 600,
+     "y": 160
+    }
+   },
+   "question": "How do we know which shop sent it?"
+  },
+  {
+   "id": "D003",
+   "type": "decision",
+   "status": "unverified",
+   "title": "Caddy handles HTTPS",
+   "summary": "Caddy faces the internet; Python listens on 127.0.0.1.",
+   "rationale": "Developer: \"i dont want to write security stuff myself\"",
+   "alternatives": [
+    "Python ssl module: certificates and protection are yours to handle"
+   ],
+   "evidence": [
+    {
+     "kind": "unverified",
+     "text": "HTTPS on the real machine.",
+     "provenance": "not run: Caddy not available here"
+    }
+   ],
+   "provenance": "docs/example/decision-record.md, D003",
+   "positions": {
+    "journey": {
+     "x": 900,
+     "y": 160
+    }
+   },
+   "question": "How is the connection encrypted?"
+  },
+  {
+   "id": "D004",
+   "type": "decision",
+   "status": "unverified",
+   "title": "Password on totals",
+   "summary": "Caddy asks for one owner password.",
+   "rationale": "AI proposal: no login code to write.",
+   "alternatives": [
+    "Totals only from the machine itself: harder to view"
+   ],
+   "evidence": [
+    {
+     "kind": "unverified",
+     "text": "Password prompt.",
+     "provenance": "not run: Caddy not available here"
+    }
+   ],
+   "provenance": "docs/example/decision-record.md, D004",
+   "positions": {
+    "journey": {
+     "x": 1200,
+     "y": 160
+    }
+   },
+   "question": "Who can see the totals?"
+  },
+  {
+   "id": "D005",
+   "type": "decision",
+   "status": "verified",
+   "title": "Reject the whole bad file",
+   "summary": "One bad row means nothing changes.",
+   "rationale": "AI proposal: skipping rows would store a total that is too low.",
+   "alternatives": [
+    "Skip bad rows: silently lowers the day"
+   ],
+   "evidence": [
+    {
+     "kind": "observed",
+     "text": "Bad files leave the old total.",
+     "provenance": "python3 -m unittest, Python 3.13.18"
+    }
+   ],
+   "provenance": "docs/example/decision-record.md, D005",
+   "positions": {
+    "journey": {
+     "x": 1500,
+     "y": 160
+    }
+   },
+   "question": "What if one row is bad?"
+  },
+  {
+   "id": "D006",
+   "type": "decision",
+   "status": "implemented",
+   "title": "Keep files, warn on a drop",
+   "summary": "Accepted files are kept; a lower total is flagged; 1 MB limit.",
+   "rationale": "AI choice: a stale upload can be noticed and recovered.",
+   "alternatives": [
+    "Keep only the database: no way to see what was sent"
+   ],
+   "evidence": [
+    {
+     "kind": "observed",
+     "text": "Copy kept and drop warning shown.",
+     "provenance": "python3 -m unittest, Python 3.13.18"
+    }
+   ],
+   "provenance": "docs/example/decision-record.md, D006",
+   "positions": {
+    "journey": {
+     "x": 1800,
+     "y": 160
+    }
+   },
+   "question": "How do we catch a stale upload?"
+  },
+  {
+   "id": "SHOP",
+   "type": "component",
+   "status": "implemented",
+   "title": "Shop browser",
+   "summary": "Opens its secret link and uploads the day's CSV.",
+   "rationale": "One till per shop.",
+   "alternatives": [],
+   "evidence": [],
+   "provenance": "docs/example/decision-record.md, D002",
+   "positions": {
+    "system": {
+     "x": 0,
+     "y": 0
+    }
+   }
+  },
+  {
+   "id": "OWNER",
+   "type": "component",
+   "status": "implemented",
+   "title": "Your browser",
+   "summary": "Opens /totals.",
+   "rationale": "Owner view.",
+   "alternatives": [],
+   "evidence": [],
+   "provenance": "docs/example/decision-record.md, D004",
+   "positions": {
+    "system": {
+     "x": 0,
+     "y": 260
+    }
+   }
+  },
+  {
+   "id": "CADDY",
+   "type": "component",
+   "status": "unverified",
+   "title": "Caddy",
+   "summary": "HTTPS, owner password, size limit.",
+   "rationale": "D003 and D004.",
+   "alternatives": [],
+   "evidence": [
+    {
+     "kind": "unverified",
+     "text": "Caddyfile not validated.",
+     "provenance": "not run: Caddy not available here"
+    }
+   ],
+   "provenance": "docs/example/decision-record.md, D003",
+   "positions": {
+    "system": {
+     "x": 330,
+     "y": 130
+    }
+   }
+  },
+  {
+   "id": "APP",
+   "type": "component",
+   "status": "verified",
+   "title": "app.py",
+   "summary": "Finds the shop from the link; serves upload and totals pages.",
+   "rationale": "Standard library only, local address.",
+   "alternatives": [],
+   "evidence": [
+    {
+     "kind": "observed",
+     "text": "test_app.py",
+     "provenance": "python3 -m unittest, Python 3.13.18"
+    }
+   ],
+   "provenance": "docs/example/decision-record.md, D002",
+   "positions": {
+    "system": {
+     "x": 660,
+     "y": 130
+    }
+   }
+  },
+  {
+   "id": "PARSE",
+   "type": "component",
+   "status": "verified",
+   "title": "sales.py",
+   "summary": "Checks every row, then replaces the shop-day in one transaction.",
+   "rationale": "D001 and D005.",
+   "alternatives": [],
+   "evidence": [
+    {
+     "kind": "observed",
+     "text": "test_sales.py",
+     "provenance": "python3 -m unittest, Python 3.13.18"
+    }
+   ],
+   "provenance": "docs/example/decision-record.md, D005",
+   "positions": {
+    "system": {
+     "x": 990,
+     "y": 0
+    }
+   }
+  },
+  {
+   "id": "DB",
+   "type": "component",
+   "status": "verified",
+   "title": "SQLite data/sales.db",
+   "summary": "shops(id, name, token_hash); sales(shop_id, day, cents).",
+   "rationale": "One small machine.",
+   "alternatives": [],
+   "evidence": [
+    {
+     "kind": "observed",
+     "text": "Ten simultaneous uploads stored.",
+     "provenance": "python3 -m unittest, Python 3.13.18"
+    }
+   ],
+   "provenance": "docs/example/decision-record.md, D001",
+   "positions": {
+    "system": {
+     "x": 1320,
+     "y": 0
+    }
+   }
+  },
+  {
+   "id": "FILES",
+   "type": "component",
+   "status": "verified",
+   "title": "Kept uploads",
+   "summary": "data/uploads/<shop id>/ holds each accepted file.",
+   "rationale": "D006.",
+   "alternatives": [],
+   "evidence": [
+    {
+     "kind": "observed",
+     "text": "Copy written only for accepted files.",
+     "provenance": "python3 -m unittest, Python 3.13.18"
+    }
+   ],
+   "provenance": "docs/example/decision-record.md, D006",
+   "positions": {
+    "system": {
+     "x": 990,
+     "y": 260
+    }
+   }
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "source": "G",
+   "target": "D001",
+   "type": "leads-to",
+   "label": "then",
+   "views": [
+    "journey"
+   ]
+  },
+  {
+   "id": "e2",
+   "source": "D001",
+   "target": "D002",
+   "type": "leads-to",
+   "label": "then",
+   "views": [
+    "journey"
+   ]
+  },
+  {
+   "id": "e3",
+   "source": "D002",
+   "target": "D003",
+   "type": "leads-to",
+   "label": "then",
+   "views": [
+    "journey"
+   ]
+  },
+  {
+   "id": "e4",
+   "source": "D003",
+   "target": "D004",
+   "type": "leads-to",
+   "label": "then",
+   "views": [
+    "journey"
+   ]
+  },
+  {
+   "id": "e5",
+   "source": "D004",
+   "target": "D005",
+   "type": "leads-to",
+   "label": "then",
+   "views": [
+    "journey"
+   ]
+  },
+  {
+   "id": "e6",
+   "source": "D005",
+   "target": "D006",
+   "type": "leads-to",
+   "label": "then",
+   "views": [
+    "journey"
+   ]
+  },
+  {
+   "id": "e7",
+   "source": "SHOP",
+   "target": "CADDY",
+   "type": "flows-to",
+   "label": "CSV over HTTPS",
+   "views": [
+    "system"
+   ]
+  },
+  {
+   "id": "e8",
+   "source": "OWNER",
+   "target": "CADDY",
+   "type": "flows-to",
+   "label": "totals, with password",
+   "views": [
+    "system"
+   ]
+  },
+  {
+   "id": "e9",
+   "source": "CADDY",
+   "target": "APP",
+   "type": "flows-to",
+   "label": "local HTTP",
+   "views": [
+    "system"
+   ]
+  },
+  {
+   "id": "e10",
+   "source": "APP",
+   "target": "PARSE",
+   "type": "flows-to",
+   "label": "file + shop id",
+   "views": [
+    "system"
+   ]
+  },
+  {
+   "id": "e11",
+   "source": "PARSE",
+   "target": "DB",
+   "type": "flows-to",
+   "label": "replace shop-day",
+   "views": [
+    "system"
+   ]
+  },
+  {
+   "id": "e12",
+   "source": "APP",
+   "target": "FILES",
+   "type": "flows-to",
+   "label": "save accepted file",
+   "views": [
+    "system"
+   ]
+  }
+ ]
+}

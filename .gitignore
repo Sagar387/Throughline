@@ -1,0 +1,7 @@
+# This project's own decision record is private
+/docs/PROJECT_JOURNEY.md
+.env
+.env.*
+!.env.example
+__pycache__/
+.DS_Store

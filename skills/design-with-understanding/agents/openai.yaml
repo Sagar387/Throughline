@@ -1,0 +1,6 @@
+interface:
+  display_name: "Design with Understanding"
+  short_description: "Understand technical choices while AI builds"
+  default_prompt: "Use $design-with-understanding to work out the design with me before you write code, and ask me to explain the main choices."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,12 @@
+{
+  "name": "throughline",
+  "description": "Throughline: understand the design before AI builds it",
+  "owner": { "name": "Sagar387" },
+  "plugins": [
+    {
+      "name": "throughline",
+      "source": "./",
+      "description": "A senior engineer beside you: plan before code, know what is happening while it builds, and keep the decisions, diagrams and trade-offs"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Throughline — decisions into systems</title>
+  <meta name="description" content="An explorable local storyboard of decisions and the systems they shape.">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="model.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="Throughline home"><span class="brand-icon" aria-hidden="true">↳</span> Throughline<span class="prototype">LOCAL PREVIEW</span></a>
+  <div class="top-actions"><span class="privacy">Your record, explored locally</span><button id="import-button" class="button">Open project snapshot</button><input id="file-input" type="file" accept=".json,application/json" hidden></div>
+</header>
+<main>
+  <section class="intro" aria-labelledby="page-title"><div><p class="eyebrow">BUILD WITH AI. KEEP HOLD OF THE DESIGN.</p><h1 id="page-title">How the catalog took shape.</h1><p id="subtitle">Explore a choice, understand the mechanism, keep building.</p></div><div class="revision"><span id="dataset-label" class="tag">Synthetic example</span><span id="revision-label"></span></div></section>
+  <div id="import-status" role="status" aria-live="polite"></div>
+  <section class="workspace" aria-label="Project storyboard">
+    <nav class="rail" aria-label="Storyboard views"><button class="view-button active" data-view="journey" aria-pressed="true">Project arc<small>The choices behind the work</small></button><button class="view-button" data-view="system" aria-pressed="false">System flow<small>How the pieces work together</small></button><button class="view-button" data-view="tree" aria-pressed="false">Decision tree<small>What was picked over what</small></button><span class="rail-note">A view of your record. Exploring it changes no decisions.</span></nav>
+    <div class="canvas-column"><div class="canvas-heading"><span id="view-label">PROJECT ARC</span><div id="layout-controls" class="layout-controls" role="group" aria-label="Project arc layout"><button id="overview-button" aria-pressed="true">Overview</button><button id="connections-button" aria-pressed="false">Connections</button></div><span id="node-count"></span></div><div id="viewport" tabindex="0" role="region" aria-label="Project arc. Tab to cards and select one for its reasoning."><div id="world"><svg id="connections" aria-hidden="true"></svg><div id="nodes"></div></div><div class="canvas-empty" id="canvas-hint"></div></div><div class="canvas-footer"><span class="legend">Status describes the work, not a learning score.</span><div id="zoom-controls" class="zoom-controls"><button id="zoom-out" aria-label="Zoom out">−</button><output id="zoom-level" aria-label="Zoom level">100%</output><button id="zoom-in" aria-label="Zoom in">+</button><button id="fit" aria-label="Fit graph to canvas">Fit</button></div></div></div>
+    <aside class="detail" id="detail" aria-label="Selected node details"><p class="eyebrow">FOLLOW THE THREAD</p><h2>Every choice has a reason.</h2><p>Select a node to read its rationale, alternatives, and evidence.</p></aside>
+  </section>
+  <footer class="page-footer"><span id="project-name">Course catalog</span><span>No uploads or model calls. The source record keeps the history.</span></footer>
+</main>
+</body>
+</html>

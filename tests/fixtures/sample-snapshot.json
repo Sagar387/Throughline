@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "id": "course-catalog-trial",
+    "title": "How the catalog took shape.",
+    "description": "A synthetic project journey: from an uncertain brief to a small, testable system.",
+    "revision": "course-catalog-demo-v1",
+    "revisedAt": null,
+    "dataset": "synthetic",
+    "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+  },
+  "nodes": [
+    {
+      "id": "goal",
+      "type": "goal",
+      "status": "selected",
+      "title": "Find the right course",
+      "summary": "Browse by subject and level.",
+      "rationale": "The simulated user wanted a public community-center course catalog. No accounts, bookings or payments were required.",
+      "positions": {
+        "journey": {
+          "x": 24,
+          "y": 42
+        }
+      },
+      "alternatives": [],
+      "evidence": [],
+      "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+    },
+    {
+      "id": "weekly",
+      "type": "constraint",
+      "status": "selected",
+      "title": "Weekly is fresh enough",
+      "summary": "Staff export a spreadsheet once a week.",
+      "rationale": "The simulated user clarified approximately 200 courses and accepted weekly publication. This requirement determines how much infrastructure is useful.",
+      "positions": {
+        "journey": {
+          "x": 340,
+          "y": 42
+        }
+      },
+      "alternatives": [],
+      "evidence": [],
+      "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+    },
+    {
+      "id": "D001",
+      "type": "decision",
+      "status": "implemented",
+      "title": "A static catalog",
+      "summary": "Files served directly; filtering in the browser.",
+      "rationale": "The AI recommended this design after the simulated user delegated the technical choice. The simulated user later authorized the local implementation. Weekly publication and public read-only browsing fit a static site: a host serves files, with no custom application backend for this increment.",
+      "positions": {
+        "journey": {
+          "x": 656,
+          "y": 42
+        }
+      },
+      "alternatives": [
+        "Server application plus a database: reconsider for live online edits or bookings.",
+        "An AI search agent: no established need for subject/level filters."
+      ],
+      "evidence": [],
+      "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+    },
+    {
+      "id": "backend",
+      "type": "alternative",
+      "status": "rejected",
+      "title": "A live application server",
+      "summary": "Not selected for this first scope.",
+      "rationale": "A backend was considered as a way to supply fresh data. It was not chosen once weekly updates and no visitor accounts were established. This is a trade-off, not a failed experiment.",
+      "positions": {
+        "journey": {
+          "x": 340,
+          "y": 302
+        }
+      },
+      "alternatives": [],
+      "evidence": [],
+      "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+    },
+    {
+      "id": "source",
+      "type": "component",
+      "status": "implemented",
+      "title": "Staff CSV export",
+      "summary": "The editable source of course information.",
+      "rationale": "The synthetic fixture contains four courses using id, title, subject, level and description. Staff would edit the spreadsheet and export a public subset.",
+      "positions": {
+        "system": {
+          "x": 24,
+          "y": 42
+        }
+      },
+      "alternatives": [],
+      "evidence": [],
+      "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+    },
+    {
+      "id": "builder",
+      "type": "component",
+      "status": "implemented",
+      "title": "Validate and convert",
+      "summary": "CSV becomes a saved JSON catalog.",
+      "rationale": "The local Python converter checks required fields and unique IDs. It writes a replacement only after validation, preserving the previous catalog when input is invalid.",
+      "positions": {
+        "journey": {
+          "x": 656,
+          "y": 302
+        },
+        "system": {
+          "x": 340,
+          "y": 42
+        }
+      },
+      "alternatives": [
+        "Read CSV directly in the browser: moves CSV parsing into every visitor session."
+      ],
+      "evidence": [
+        {
+          "kind": "observed",
+          "text": "Three Python import tests passed, including invalid input preserving prior output.",
+          "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+        }
+      ],
+      "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+    },
+    {
+      "id": "data",
+      "type": "component",
+      "status": "implemented",
+      "title": "Saved course data",
+      "summary": "A file remembers the courses between visits.",
+      "rationale": "The generated courses.json is persistent data. The browser loads a working copy; closing the browser does not delete the saved file. A database is another persistence mechanism, not a prerequisite for saved data.",
+      "positions": {
+        "journey": {
+          "x": 656,
+          "y": 562
+        },
+        "system": {
+          "x": 656,
+          "y": 42
+        }
+      },
+      "alternatives": [],
+      "evidence": [],
+      "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+    },
+    {
+      "id": "host",
+      "type": "component",
+      "status": "proposed",
+      "title": "Static file hosting",
+      "summary": "Send the page and data to visitors.",
+      "rationale": "Hosting would deliver HTML, CSS, JavaScript and JSON files. Actual hosting and HTTP delivery were not exercised in the offline synthetic trial.",
+      "positions": {
+        "system": {
+          "x": 656,
+          "y": 302
+        }
+      },
+      "alternatives": [],
+      "evidence": [
+        {
+          "kind": "unverified",
+          "text": "No production hosting, latency or delivery measurements.",
+          "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+        }
+      ],
+      "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+    },
+    {
+      "id": "browser",
+      "type": "component",
+      "status": "implemented",
+      "title": "Browser filters",
+      "summary": "Subject AND level narrow the course list.",
+      "rationale": "The browser displays course cards and filters the loaded data. Empty results and data-load errors are different states. Test doubles exercised the controller; real-browser behavior of the course sample remains unverified.",
+      "positions": {
+        "journey": {
+          "x": 340,
+          "y": 562
+        },
+        "system": {
+          "x": 340,
+          "y": 302
+        }
+      },
+      "alternatives": [],
+      "evidence": [
+        {
+          "kind": "observed",
+          "text": "Node filter/controller checks passed using simulated elements and downloads.",
+          "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+        },
+        {
+          "kind": "unverified",
+          "text": "Real-browser layout, accessibility and production performance were not tested for the course sample.",
+          "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+        }
+      ],
+      "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+    },
+    {
+      "id": "E001",
+      "type": "evidence",
+      "status": "verified",
+      "title": "Checks, with clear limits",
+      "summary": "Offline behavior passed; production is untested.",
+      "rationale": "The parent reran the import and controller tests. These establish bounded offline behavior, not human comprehension, browser usability or production performance.",
+      "positions": {
+        "journey": {
+          "x": 24,
+          "y": 562
+        }
+      },
+      "alternatives": [],
+      "evidence": [
+        {
+          "kind": "observed",
+          "text": "Import validation and combined-filter/controller checks passed.",
+          "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+        },
+        {
+          "kind": "unverified",
+          "text": "No real learner outcome or production measurement.",
+          "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+        }
+      ],
+      "provenance": "Synthetic course-catalog evaluation; docs/evaluations/course-catalog/RESULTS.md"
+    }
+  ],
+  "edges": [
+    {
+      "id": "j1",
+      "source": "goal",
+      "target": "weekly",
+      "type": "leads-to",
+      "label": "freshness",
+      "views": [
+        "journey"
+      ]
+    },
+    {
+      "id": "j2",
+      "source": "weekly",
+      "target": "D001",
+      "type": "informs",
+      "label": "informs",
+      "views": [
+        "journey"
+      ]
+    },
+    {
+      "id": "j3",
+      "source": "weekly",
+      "target": "backend",
+      "type": "alternative-to",
+      "label": "considered",
+      "views": [
+        "journey"
+      ]
+    },
+    {
+      "id": "j4",
+      "source": "D001",
+      "target": "builder",
+      "type": "leads-to",
+      "label": "prepare",
+      "views": [
+        "journey"
+      ]
+    },
+    {
+      "id": "j5",
+      "source": "data",
+      "target": "browser",
+      "type": "flows-to",
+      "label": "filter",
+      "views": [
+        "journey"
+      ]
+    },
+    {
+      "id": "j6",
+      "source": "browser",
+      "target": "E001",
+      "type": "checks",
+      "label": "check",
+      "views": [
+        "journey"
+      ]
+    },
+    {
+      "id": "s1",
+      "source": "source",
+      "target": "builder",
+      "type": "flows-to",
+      "label": "export",
+      "views": [
+        "system"
+      ]
+    },
+    {
+      "id": "s2",
+      "source": "builder",
+      "target": "data",
+      "type": "flows-to",
+      "label": "output",
+      "views": [
+        "system"
+      ]
+    },
+    {
+      "id": "s3",
+      "source": "data",
+      "target": "host",
+      "type": "flows-to",
+      "label": "publish",
+      "views": [
+        "system"
+      ]
+    },
+    {
+      "id": "s4",
+      "source": "host",
+      "target": "browser",
+      "type": "flows-to",
+      "label": "load",
+      "views": [
+        "system"
+      ]
+    },
+    {
+      "id": "j8",
+      "source": "builder",
+      "target": "data",
+      "type": "flows-to",
+      "label": "save",
+      "views": [
+        "journey"
+      ]
+    }
+  ]
+}

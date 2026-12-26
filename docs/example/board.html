@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop daily sales</title>
+  <meta name="description" content="An explorable local storyboard of decisions and the systems they shape.">
+  <style>:root{--paper:#f7f9f8;--ink:#1d3433;--muted:#637774;--line:#d9e4e0;--blue:#146b62;--blue-soft:#eaf5f1;--amber:#916015;--amber-soft:#fff5e2;--white:#fff;--grid:#e6eeeb}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.5}
+[hidden]{display:none!important}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}button:focus-visible,a:focus-visible,#viewport:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:disabled{cursor:default}
+.topbar{max-width:1600px;margin:auto;min-height:88px;display:flex;align-items:center;justify-content:space-between;padding:20px 40px;gap:24px}.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-size:25px;font-weight:650;letter-spacing:-1px}.brand-icon{font-size:30px;color:var(--blue);font-weight:400}.prototype{font:11px ui-monospace,monospace;letter-spacing:1px;color:var(--muted);border-left:1px solid var(--line);padding-left:16px;margin-left:6px}.top-actions{display:flex;align-items:center;gap:24px}.privacy{font-size:13px;color:var(--muted)}.button{border:1px solid var(--line);background:var(--white);border-radius:4px;padding:10px 15px;font-size:14px;font-weight:500}.button:hover{border-color:var(--blue)}
+main{padding:18px 40px 24px;max-width:1600px;margin:auto}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:28px;padding:22px 0 30px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}.intro>div:first-child{max-width:850px}.eyebrow{font:11px ui-monospace,monospace;letter-spacing:1.2px;color:var(--muted);margin:0 0 13px}h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(28px,3.4vw,44px);line-height:1.15;letter-spacing:-1.3px;font-weight:400;margin:0 0 13px}.intro p:not(.eyebrow){font-size:15px;color:var(--muted);margin:0;max-width:760px}.revision{display:flex;flex-direction:column;align-items:flex-end;gap:9px;min-width:0;max-width:290px;font:12px/1.5 ui-monospace,monospace;color:var(--muted);text-align:right;overflow-wrap:anywhere}.tag{padding:3px 8px;border:1px solid var(--line);background:var(--white);font-size:14px;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto minmax(560px,calc(100vh - 400px));background:var(--white);border:1px solid var(--line);min-width:0}.rail{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--white)}.view-button{padding:7px 15px;text-align:left;border:1px solid transparent;border-radius:3px;font-size:15px;font-weight:550;white-space:nowrap}.view-button small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}.view-button.active{background:var(--blue-soft);border-color:#bad9ce;color:var(--blue)}.rail-note{margin-left:auto;max-width:270px;font-size:12px;color:var(--muted)}
+.canvas-column{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--paper)}.canvas-heading{min-height:62px;flex-shrink:0;padding:10px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);font:11px ui-monospace,monospace;letter-spacing:1px;color:var(--muted)}#node-count{margin-left:auto;letter-spacing:0;font-size:12px;white-space:nowrap}.layout-controls{display:flex;gap:4px;margin-left:10px}.layout-controls button{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;padding:6px 9px;border:1px solid transparent;border-radius:3px}.layout-controls button[aria-pressed=true]{background:var(--white);border-color:var(--line);color:var(--ink)}
+#viewport{position:relative;flex:1;overflow:hidden;min-height:380px;touch-action:none;cursor:grab;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}#viewport.dragging{cursor:grabbing}#world{position:absolute;transform-origin:0 0;width:1px;height:1px}#connections{position:absolute;left:0;top:0;overflow:visible;width:1px;height:1px;pointer-events:none}.edge{fill:none;stroke:#91aaa0;stroke-width:1.5}.edge.alternative-to{stroke:var(--amber);stroke-dasharray:5 5}.edge-label{font-size:12px;fill:var(--muted);paint-order:stroke;stroke:var(--paper);stroke-width:5;stroke-linejoin:round}
+.graph-node{position:absolute;width:248px;height:160px;overflow:hidden;text-align:left;background:var(--white);border:1px solid #c8d9d2;border-radius:4px;padding:13px 14px;transition:border-color .15s,background-color .15s}.graph-node:hover{border-color:var(--blue)}.graph-node.selected{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue);background:#f4faf7}.node-meta{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:9px;font:11px ui-monospace,monospace;text-transform:uppercase;color:var(--muted)}.node-status{font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-transform:none;padding:2px 6px;border-radius:2px;background:#f0f3f7;color:var(--muted)}.node-status.selected,.node-status.implemented,.node-status.verified{color:var(--blue);background:var(--blue-soft)}.node-status.proposed,.node-status.unverified{color:var(--amber);background:var(--amber-soft)}.node-title{font-size:16px;line-height:1.3;font-weight:550;letter-spacing:-.25px;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.node-summary{font-size:14px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.canvas-empty{position:absolute;left:10px;right:10px;bottom:13px;text-align:center;pointer-events:none;font-size:12px;color:var(--muted)}.canvas-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--line);min-height:48px}.legend{font-size:12px;color:var(--muted)}.zoom-controls{display:flex;align-items:center;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--white);flex-shrink:0}.zoom-controls button{padding:5px 11px;min-width:34px;font-size:15px}.zoom-controls button:hover{background:var(--blue-soft)}.zoom-controls output{font-size:12px;min-width:42px;text-align:center}.zoom-controls #fit{border-left:1px solid var(--line);font-size:13px}
+#viewport.overview{overflow:auto;touch-action:auto;cursor:auto}#viewport.overview #world{position:relative;width:100%;height:auto;transform:none!important}#viewport.overview #nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-items:stretch;gap:16px;padding:20px}#viewport.overview #connections{display:none}.graph-node.milestone-card{position:relative;left:auto;top:auto;width:100%;height:auto;min-height:248px;display:flex;flex-direction:column;padding:16px;border-radius:2px}.milestone-card .node-title{font-size:17px;min-height:44px;margin-bottom:0}.milestone-card .node-summary{margin-top:auto;min-height:40px}.milestone-preview{display:block;width:100%;height:88px;margin:9px 0;color:#8a9c96;flex-shrink:0;pointer-events:none}.preview-link{stroke:currentColor;stroke-width:1;fill:none}.preview-mark path,.preview-mark rect{stroke:currentColor;stroke-width:1.2;fill:var(--white)}.preview-mark.focal{color:var(--blue)}.preview-mark .preview-rule{fill:none;stroke-width:1}
+.detail{padding:25px 23px;overflow:auto;border-left:1px solid var(--line);background:var(--white);min-width:0}.detail h2{font-size:25px;line-height:1.2;letter-spacing:-.6px;margin:13px 0;font-weight:550}.detail>p{font-size:14px;color:var(--muted)}.detail .detail-summary{font-size:15px;color:var(--ink);line-height:1.6}.detail-section{border-top:1px solid var(--line);padding-top:18px;margin-top:22px}.detail-section h3{font:14px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 10px}.detail-section p,.detail-section li{font-size:14px;line-height:1.6;margin:0 0 11px;overflow-wrap:anywhere}.detail-section ul{padding-left:17px;margin:0}.evidence-item{border-left:2px solid var(--line);padding-left:11px;margin-bottom:15px}.evidence-kind{display:block;font:14px ui-monospace,monospace;text-transform:uppercase;color:var(--amber);margin-bottom:6px}.detail-section .source{font:12px/1.5 ui-monospace,monospace;color:var(--muted)}.detail-id{font:12px ui-monospace,monospace;color:var(--muted)}.detail .related-button{display:block;width:100%;text-align:left;color:var(--blue);border:1px solid var(--line);border-radius:3px;font-size:14px;padding:9px 11px}.detail .related-button:hover{background:var(--blue-soft)}
+.page-footer{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:16px 0;gap:24px}#import-status:not(:empty){padding:11px 15px;border:1px solid var(--line);background:var(--amber-soft);color:var(--amber);margin-bottom:18px;font-size:14px;overflow-wrap:anywhere}#import-status.success{background:var(--blue-soft);color:var(--blue)}
+@media(max-width:1100px){main{padding:14px 24px 20px}.topbar{padding:18px 24px}.workspace{grid-template-columns:minmax(0,1fr) 290px}.rail-note,.privacy,.prototype{display:none}.detail{padding:23px 19px}.canvas-heading{flex-wrap:wrap;gap:8px}.layout-controls{margin-left:0}.legend{max-width:240px}}
+@media(max-width:760px){.workspace{grid-template-columns:1fr;grid-template-rows:auto auto auto}.canvas-column{min-height:530px;max-height:800px}.detail{border-left:0;border-top:1px solid var(--line);max-height:none}.intro{align-items:flex-start;flex-direction:column;gap:20px}.revision{align-items:flex-start;text-align:left;max-width:100%}.rail{gap:4px}.view-button{padding:7px 10px}.page-footer{flex-direction:column;gap:6px}.top-actions{gap:0}#viewport.overview #nodes{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}.graph-node.milestone-card{padding:13px;min-height:250px}.milestone-card .node-title{font-size:16px}.node-meta{flex-wrap:wrap;align-items:flex-start}.node-status{font-size:14px}.canvas-footer{gap:6px}.legend{max-width:none}.canvas-heading{padding:11px 16px}}
+@media(max-width:430px){.topbar{padding:16px;gap:12px}.brand{font-size:22px;gap:8px}.button{padding:8px 10px;font-size:13px;max-width:145px}main{padding:10px 16px 16px}h1{letter-spacing:-1px}.view-button{font-size:14px}.view-button small{white-space:normal;font-size:12px}#node-count{font-size:11px}.layout-controls button{font-size:13px;padding:5px 7px}#viewport.overview #nodes{grid-template-columns:1fr}.graph-node.milestone-card{min-height:235px}.milestone-card .node-title{min-height:0;font-size:18px}.canvas-column{max-height:760px}.legend{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(pointer:coarse){.layout-controls button,.zoom-controls button,.button{min-height:44px}}
+.preview-caption{display:block;font-size:14px;color:var(--muted);margin-top:10px}.preview-link.alternative-to{stroke-dasharray:4 4}.milestone-card .milestone-preview{height:66px;margin:3px 0 10px}.milestone-card .node-summary{-webkit-line-clamp:1;min-height:20px}.graph-node.milestone-card{min-height:260px}
+#viewport.tree{overflow:auto;cursor:auto;touch-action:auto;background-image:none}#viewport.tree #world{position:static;width:auto;height:auto}
+.tree-step{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:44px;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line)}
+.tree-question{text-align:left;background:var(--white);border:1px solid #c8d9d2;border-radius:4px;padding:13px 14px;font-weight:600;line-height:1.35}.tree-question:hover,.tree-question.selected{border-color:var(--blue)}.tree-question.selected{box-shadow:inset 3px 0 0 var(--blue)}.tree-id{display:block;font:11px ui-monospace,monospace;color:var(--muted);margin-bottom:5px}
+.tree-branches{list-style:none;margin:0;padding:0;position:relative}.tree-branch{position:relative;margin:0 0 10px;padding:10px 14px;border:1px dashed #b9c8c2;border-radius:4px;font-size:14px;color:var(--muted)}.tree-branch:last-child{margin-bottom:0}.tree-branch p{margin:4px 0 0;font-size:13px}.tree-branch strong{display:block;font-weight:550}
+.tree-branch.taken{border:1.5px solid var(--blue);background:var(--blue-soft);color:var(--ink)}.tree-outcome{font:11px ui-monospace,monospace}.taken .tree-outcome{color:var(--blue)}
+.tree-branch::before{content:"";position:absolute;right:100%;top:50%;width:22px;border-top:1.5px dashed #b9c8c2}.tree-branch.taken::before{border-top:1.5px solid var(--blue)}
+.tree-branch::after{content:"";position:absolute;left:-23px;top:-6px;bottom:-6px;border-left:1.5px solid #b9c8c2}.tree-branch:first-child::after{top:50%}.tree-branch:last-child::after{bottom:50%}.tree-branches::before{content:"";position:absolute;left:-44px;top:50%;width:22px;border-top:1.5px solid #b9c8c2}
+@media(max-width:760px){.tree-step{grid-template-columns:1fr;gap:12px;padding:18px 16px}.tree-branches{margin-left:24px}.tree-branches::before{display:none}.tree-branch:first-child::after{top:-12px}}
+</style>
+  
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Throughline home"><span class="brand-icon" aria-hidden="true">↳</span> Throughline<span class="prototype">LOCAL PREVIEW</span></a>
+  <div class="top-actions"><span class="privacy">Your record, explored locally</span><button id="import-button" class="button">Open project snapshot</button><input id="file-input" type="file" accept=".json,application/json" hidden></div>
+</header>
+<main>
+  <section class="intro" aria-labelledby="page-title"><div><p class="eyebrow">BUILD WITH AI. KEEP HOLD OF THE DESIGN.</p><h1 id="page-title">Shop daily sales</h1><p id="subtitle">Explore a choice, understand the mechanism, keep building.</p></div><div class="revision"><span id="dataset-label" class="tag">Synthetic example</span><span id="revision-label"></span></div></section>
+  <div id="import-status" role="status" aria-live="polite"></div>
+  <section class="workspace" aria-label="Project storyboard">
+    <nav class="rail" aria-label="Storyboard views"><button class="view-button active" data-view="journey" aria-pressed="true">Project arc<small>The choices behind the work</small></button><button class="view-button" data-view="system" aria-pressed="false">System flow<small>How the pieces work together</small></button><button class="view-button" data-view="tree" aria-pressed="false">Decision tree<small>What was picked over what</small></button><span class="rail-note">A view of your record. Exploring it changes no decisions.</span></nav>
+    <div class="canvas-column"><div class="canvas-heading"><span id="view-label">PROJECT ARC</span><div id="layout-controls" class="layout-controls" role="group" aria-label="Project arc layout"><button id="overview-button" aria-pressed="true">Overview</button><button id="connections-button" aria-pressed="false">Connections</button></div><span id="node-count"></span></div><div id="viewport" tabindex="0" role="region" aria-label="Project arc. Tab to cards and select one for its reasoning."><div id="world"><svg id="connections" aria-hidden="true"></svg><div id="nodes"></div></div><div class="canvas-empty" id="canvas-hint"></div></div><div class="canvas-footer"><span class="legend">Status describes the work, not a learning score.</span><div id="zoom-controls" class="zoom-controls"><button id="zoom-out" aria-label="Zoom out">−</button><output id="zoom-level" aria-label="Zoom level">100%</output><button id="zoom-in" aria-label="Zoom in">+</button><button id="fit" aria-label="Fit graph to canvas">Fit</button></div></div></div>
+    <aside class="detail" id="detail" aria-label="Selected node details"><p class="eyebrow">FOLLOW THE THREAD</p><h2>Every choice has a reason.</h2><p>Select a node to read its rationale, alternatives, and evidence.</p></aside>
+  </section>
+  <footer class="page-footer"><span id="project-name">Course catalog</span><span>No uploads or model calls. The source record keeps the history.</span></footer>
+</main>
+<script>
+/* Shared by classic browser scripts (including file://) and Node tests. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Throughline = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const READABLE_SCALE = 0.8;
+  const VIEWS = ['journey', 'system'];
+  const TYPES = ['goal', 'constraint', 'decision', 'alternative', 'component', 'evidence'];
+  const STATUSES = ['proposed', 'selected', 'rejected', 'superseded', 'implemented', 'verified', 'unverified'];
+  function fail(path, message) { throw new Error(path + ': ' + message); }
+  function object(value, path, keys) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) fail(path, 'expected an object');
+    for (const key of Object.keys(value)) if (!keys.includes(key)) fail(path, 'unknown field “' + key + '”');
+  }
+  function string(value, path, max = 4000) {
+    if (typeof value !== 'string' || !value.trim() || value.length > max) fail(path, 'expected nonempty text, at most ' + max + ' characters');
+  }
+  function list(value, path, max = 100) {
+    if (!Array.isArray(value) || value.length > max) fail(path, 'expected an array, at most ' + max + ' entries');
+  }
+  function member(value, values, path) { if (!values.includes(value)) fail(path, 'unknown value “' + value + '”'); }
+  function id(value, path) { string(value, path, 80); if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(value)) fail(path, 'use a stable letter-led ID'); }
+  function validateSnapshot(data) {
+    object(data, 'snapshot', ['schemaVersion', 'project', 'nodes', 'edges']);
+    if (data.schemaVersion !== 1) fail('schemaVersion', 'only version 1 is supported');
+    object(data.project, 'project', ['id', 'title', 'description', 'revision', 'revisedAt', 'dataset', 'provenance']);
+    id(data.project.id, 'project.id');
+    for (const key of ['title', 'description', 'revision', 'provenance']) string(data.project[key], 'project.' + key);
+    member(data.project.dataset, ['synthetic', 'project'], 'project.dataset');
+    if (data.project.revisedAt !== null && (typeof data.project.revisedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(data.project.revisedAt) || !Number.isFinite(Date.parse(data.project.revisedAt)))) fail('project.revisedAt', 'use an ISO timestamp with timezone, or null when unknown');
+    list(data.nodes, 'nodes', 150); if (!data.nodes.length) fail('nodes', 'at least one node is required');
+    list(data.edges, 'edges', 300);
+    const nodes = new Map(); const edgeIds = new Set();
+    data.nodes.forEach((node, i) => {
+      const path = 'nodes[' + i + ']';
+      object(node, path, ['id', 'type', 'status', 'title', 'question', 'summary', 'rationale', 'alternatives', 'evidence', 'provenance', 'positions']);
+      id(node.id, path + '.id'); if (nodes.has(node.id)) fail(path, 'duplicate node ID ' + node.id); nodes.set(node.id, node);
+      member(node.type, TYPES, path + '.type'); member(node.status, STATUSES, path + '.status');
+      for (const key of ['title', 'summary', 'rationale', 'provenance']) string(node[key], path + '.' + key);
+      if (node.question !== undefined) string(node.question, path + '.question', 160);
+      list(node.alternatives, path + '.alternatives', 12); node.alternatives.forEach((a, j) => string(a, path + '.alternatives[' + j + ']'));
+      list(node.evidence, path + '.evidence', 15); node.evidence.forEach((e, j) => {
+        object(e, path + '.evidence[' + j + ']', ['kind', 'text', 'provenance']);
+        member(e.kind, ['planned', 'observed', 'unverified'], path + '.evidence.kind');
+        string(e.text, path + '.evidence.text'); string(e.provenance, path + '.evidence.provenance');
+      });
+      object(node.positions, path + '.positions', VIEWS);
+      if (!Object.keys(node.positions).length) fail(path + '.positions', 'at least one view is required');
+      for (const [view, p] of Object.entries(node.positions)) {
+        object(p, path + '.positions.' + view, ['x', 'y']);
+        for (const axis of ['x', 'y']) if (!Number.isFinite(p[axis]) || p[axis] < 0 || p[axis] > 10000) fail(path + '.positions.' + view, 'coordinates must be finite numbers from 0 to 10000');
+      }
+    });
+    data.edges.forEach((edge, i) => {
+      const path = 'edges[' + i + ']'; object(edge, path, ['id', 'source', 'target', 'type', 'label', 'views']);
+      id(edge.id, path + '.id'); if (edgeIds.has(edge.id)) fail(path, 'duplicate edge ID ' + edge.id); edgeIds.add(edge.id);
+      member(edge.type, ['leads-to', 'informs', 'flows-to', 'alternative-to', 'checks'], path + '.type');
+      string(edge.label, path + '.label', 160);
+      for (const key of ['source', 'target']) if (!nodes.has(edge[key])) fail(path + '.' + key, 'unknown node reference ' + edge[key]);
+      list(edge.views, path + '.views', 2); if (!edge.views.length || new Set(edge.views).size !== edge.views.length) fail(path + '.views', 'require distinct view names');
+      edge.views.forEach(view => {
+        member(view, VIEWS, path + '.views');
+        if (!nodes.get(edge.source).positions[view] || !nodes.get(edge.target).positions[view]) fail(path, 'both endpoints must appear in view ' + view);
+      });
+    });
+    for (const view of VIEWS) if (!data.nodes.some(n => n.positions[view])) fail('nodes', 'missing nodes for ' + view + ' view');
+    return data;
+  }
+  function viewGraph(data, view) {
+    member(view, VIEWS, 'view');
+    return { nodes: data.nodes.filter(n => n.positions[view]), edges: data.edges.filter(e => e.views.includes(view)) };
+  }
+  const OUTCOMES = {proposed: 'Still open', unverified: 'Chosen, not checked', rejected: 'Turned down', superseded: 'Replaced later'};
+  // Each recorded decision, in order, with the option taken and the options turned down.
+  function decisionTree(data) {
+    return viewGraph(data, 'journey').nodes.filter(n => n.type === 'decision').map((n, i) => ({
+      id: n.id,
+      question: n.question || 'Decision ' + (i + 1),
+      branches: [
+        {taken: !['proposed', 'rejected', 'superseded'].includes(n.status), outcome: OUTCOMES[n.status] || 'Chosen', title: n.title, text: n.rationale},
+        ...n.alternatives.map(title => ({taken: false, outcome: n.status === 'proposed' ? 'Still open' : 'Not chosen', title, text: ''}))
+      ]
+    }));
+  }
+  function importSnapshot(previous, json) {
+    try { return { snapshot: validateSnapshot(JSON.parse(json)), error: null }; }
+    catch (error) { return { snapshot: previous, error: error.message }; }
+  }
+  // Spreads recorded positions so connection labels have room between cards.
+  function place(position) { return { x: position.x * 1.4, y: position.y * 1.15 }; }
+  function wrapLabel(text, width = 24) {
+    const lines = [''];
+    for (const word of text.split(/\s+/)) {
+      const last = lines[lines.length - 1];
+      if (last && (last + ' ' + word).length > width) lines.push(word);
+      else lines[lines.length - 1] = last ? last + ' ' + word : word;
+    }
+    return lines;
+  }
+  function fitTransform(nodes, view, width, height) {
+    const places = nodes.map(n => place(n.positions[view]));
+    const maxX = Math.max(...places.map(p => p.x + 248));
+    const maxY = Math.max(...places.map(p => p.y + 160));
+    const scale = Math.min(1.1, Math.max(0.1, Math.min((width - 56) / (maxX + 24), (height - 56) / (maxY + 24))));
+    return { scale, x: (width - maxX * scale) / 2, y: (height - maxY * scale) / 2 };
+  }
+  // Opens at a readable size around the focused card when the whole graph would be too small to read.
+  function openTransform(nodes, view, width, height, focusId) {
+    const whole = fitTransform(nodes, view, width, height);
+    if (whole.scale >= READABLE_SCALE) return whole;
+    const places = nodes.map(n => place(n.positions[view]));
+    const focus = place((nodes.find(n => n.id === focusId) || nodes[0]).positions[view]);
+    const along = (size, start, card, end) => {
+      if (end * READABLE_SCALE + 48 <= size) return (size - end * READABLE_SCALE) / 2;
+      return Math.max(size - end * READABLE_SCALE - 24, Math.min(24, size / 2 - (start + card / 2) * READABLE_SCALE));
+    };
+    return {
+      scale: READABLE_SCALE,
+      x: along(width, focus.x, 248, Math.max(...places.map(p => p.x + 248))),
+      y: along(height, focus.y, 160, Math.max(...places.map(p => p.y + 160)))
+    };
+  }
+  function zoomAt(transform, factor, x, y) {
+    const scale = Math.max(.1, Math.min(2.5, transform.scale * factor));
+    const ratio = scale / transform.scale;
+    return { scale, x: x - (x - transform.x) * ratio, y: y - (y - transform.y) * ratio };
+  }
+  return { validateSnapshot, viewGraph, decisionTree, importSnapshot, place, wrapLabel, fitTransform, openTransform, zoomAt, VIEWS, TYPES, STATUSES };
+});
+
+</script>
+<script>
+window.THROUGHLINE_EXAMPLE = {"schemaVersion":1,"project":{"id":"shop-sales","title":"Shop daily sales","description":"Upload, store and total each shop's daily sales.","revision":"Example from a test build","revisedAt":null,"dataset":"synthetic","provenance":"docs/example/decision-record.md"},"nodes":[{"id":"G","type":"goal","status":"selected","title":"Daily total per shop","summary":"Shops upload a CSV; the owner sees totals.","rationale":"The developer's request.","alternatives":[],"evidence":[],"provenance":"docs/example/decision-record.md, Starting point","positions":{"journey":{"x":0,"y":160}}},{"id":"D001","type":"decision","status":"verified","title":"Newest file replaces the day","summary":"Stored rows for that shop and date are swapped.","rationale":"Developer: \"our tills always export the whole day so far, so the closing file already has everything. no sale ids\"","alternatives":["Add new rows by sale ID: the tills have no IDs"],"evidence":[{"kind":"observed","text":"Same file twice does not double the total.","provenance":"python3 -m unittest, Python 3.13.18"}],"provenance":"docs/example/decision-record.md, D001","positions":{"journey":{"x":300,"y":160}},"question":"What if a shop sends a day twice?"},{"id":"D002","type":"decision","status":"implemented","title":"Secret link per shop","summary":"The link decides which shop the file belongs to.","rationale":"Developer: \"cause staff picking the wrong shop would wipe someone elses day\"","alternatives":["Shared password and shop list: a wrong pick overwrites another shop"],"evidence":[{"kind":"observed","text":"Unknown and replaced links rejected; secret absent from the Python log.","provenance":"python3 -m unittest, Python 3.13.18"},{"kind":"unverified","text":"Caddy log filter.","provenance":"not run: Caddy not available here"}],"provenance":"docs/example/decision-record.md, D002","positions":{"journey":{"x":600,"y":160}},"question":"How do we know which shop sent it?"},{"id":"D003","type":"decision","status":"unverified","title":"Caddy handles HTTPS","summary":"Caddy faces the internet; Python listens on 127.0.0.1.","rationale":"Developer: \"i dont want to write security stuff myself\"","alternatives":["Python ssl module: certificates and protection are yours to handle"],"evidence":[{"kind":"unverified","text":"HTTPS on the real machine.","provenance":"not run: Caddy not available here"}],"provenance":"docs/example/decision-record.md, D003","positions":{"journey":{"x":900,"y":160}},"question":"How is the connection encrypted?"},{"id":"D004","type":"decision","status":"unverified","title":"Password on totals","summary":"Caddy asks for one owner password.","rationale":"AI proposal: no login code to write.","alternatives":["Totals only from the machine itself: harder to view"],"evidence":[{"kind":"unverified","text":"Password prompt.","provenance":"not run: Caddy not available here"}],"provenance":"docs/example/decision-record.md, D004","positions":{"journey":{"x":1200,"y":160}},"question":"Who can see the totals?"},{"id":"D005","type":"decision","status":"verified","title":"Reject the whole bad file","summary":"One bad row means nothing changes.","rationale":"AI proposal: skipping rows would store a total that is too low.","alternatives":["Skip bad rows: silently lowers the day"],"evidence":[{"kind":"observed","text":"Bad files leave the old total.","provenance":"python3 -m unittest, Python 3.13.18"}],"provenance":"docs/example/decision-record.md, D005","positions":{"journey":{"x":1500,"y":160}},"question":"What if one row is bad?"},{"id":"D006","type":"decision","status":"implemented","title":"Keep files, warn on a drop","summary":"Accepted files are kept; a lower total is flagged; 1 MB limit.","rationale":"AI choice: a stale upload can be noticed and recovered.","alternatives":["Keep only the database: no way to see what was sent"],"evidence":[{"kind":"observed","text":"Copy kept and drop warning shown.","provenance":"python3 -m unittest, Python 3.13.18"}],"provenance":"docs/example/decision-record.md, D006","positions":{"journey":{"x":1800,"y":160}},"question":"How do we catch a stale upload?"},{"id":"SHOP","type":"component","status":"implemented","title":"Shop browser","summary":"Opens its secret link and uploads the day's CSV.","rationale":"One till per shop.","alternatives":[],"evidence":[],"provenance":"docs/example/decision-record.md, D002","positions":{"system":{"x":0,"y":0}}},{"id":"OWNER","type":"component","status":"implemented","title":"Your browser","summary":"Opens /totals.","rationale":"Owner view.","alternatives":[],"evidence":[],"provenance":"docs/example/decision-record.md, D004","positions":{"system":{"x":0,"y":260}}},{"id":"CADDY","type":"component","status":"unverified","title":"Caddy","summary":"HTTPS, owner password, size limit.","rationale":"D003 and D004.","alternatives":[],"evidence":[{"kind":"unverified","text":"Caddyfile not validated.","provenance":"not run: Caddy not available here"}],"provenance":"docs/example/decision-record.md, D003","positions":{"system":{"x":330,"y":130}}},{"id":"APP","type":"component","status":"verified","title":"app.py","summary":"Finds the shop from the link; serves upload and totals pages.","rationale":"Standard library only, local address.","alternatives":[],"evidence":[{"kind":"observed","text":"test_app.py","provenance":"python3 -m unittest, Python 3.13.18"}],"provenance":"docs/example/decision-record.md, D002","positions":{"system":{"x":660,"y":130}}},{"id":"PARSE","type":"component","status":"verified","title":"sales.py","summary":"Checks every row, then replaces the shop-day in one transaction.","rationale":"D001 and D005.","alternatives":[],"evidence":[{"kind":"observed","text":"test_sales.py","provenance":"python3 -m unittest, Python 3.13.18"}],"provenance":"docs/example/decision-record.md, D005","positions":{"system":{"x":990,"y":0}}},{"id":"DB","type":"component","status":"verified","title":"SQLite data/sales.db","summary":"shops(id, name, token_hash); sales(shop_id, day, cents).","rationale":"One small machine.","alternatives":[],"evidence":[{"kind":"observed","text":"Ten simultaneous uploads stored.","provenance":"python3 -m unittest, Python 3.13.18"}],"provenance":"docs/example/decision-record.md, D001","positions":{"system":{"x":1320,"y":0}}},{"id":"FILES","type":"component","status":"verified","title":"Kept uploads","summary":"data/uploads/\u003cshop id>/ holds each accepted file.","rationale":"D006.","alternatives":[],"evidence":[{"kind":"observed","text":"Copy written only for accepted files.","provenance":"python3 -m unittest, Python 3.13.18"}],"provenance":"docs/example/decision-record.md, D006","positions":{"system":{"x":990,"y":260}}}],"edges":[{"id":"e1","source":"G","target":"D001","type":"leads-to","label":"then","views":["journey"]},{"id":"e2","source":"D001","target":"D002","type":"leads-to","label":"then","views":["journey"]},{"id":"e3","source":"D002","target":"D003","type":"leads-to","label":"then","views":["journey"]},{"id":"e4","source":"D003","target":"D004","type":"leads-to","label":"then","views":["journey"]},{"id":"e5","source":"D004","target":"D005","type":"leads-to","label":"then","views":["journey"]},{"id":"e6","source":"D005","target":"D006","type":"leads-to","label":"then","views":["journey"]},{"id":"e7","source":"SHOP","target":"CADDY","type":"flows-to","label":"CSV over HTTPS","views":["system"]},{"id":"e8","source":"OWNER","target":"CADDY","type":"flows-to","label":"totals, with password","views":["system"]},{"id":"e9","source":"CADDY","target":"APP","type":"flows-to","label":"local HTTP","views":["system"]},{"id":"e10","source":"APP","target":"PARSE","type":"flows-to","label":"file + shop id","views":["system"]},{"id":"e11","source":"PARSE","target":"DB","type":"flows-to","label":"replace shop-day","views":["system"]},{"id":"e12","source":"APP","target":"FILES","type":"flows-to","label":"save accepted file","views":["system"]}]};
+window.THROUGHLINE_START = {"view":"system","focus":"APP"};
+</script>
+<script>
+(function () {
+  'use strict';
+  const M = window.Throughline;
+  const $ = id => document.getElementById(id);
+  let snapshot = M.validateSnapshot(window.THROUGHLINE_EXAMPLE);
+  const start = window.THROUGHLINE_START || {};
+  let view = M.VIEWS.includes(start.view) ? start.view : 'journey', selected = typeof start.focus === 'string' ? start.focus : 'D001', transform = {scale: 1, x: 0, y: 0}, drag = null;
+  let journeyLayout = start.view === 'tree' ? 'tree' : 'overview';
+  const viewport = $('viewport'), world = $('world'), svg = $('connections'), nodes = $('nodes');
+  const NS = 'http://www.w3.org/2000/svg';
+  const isOverview = () => view === 'journey' && journeyLayout === 'overview';
+  const isTree = () => view === 'journey' && journeyLayout === 'tree';
+  // The overview and the tree are ordinary page layouts; the other views are a canvas to pan and zoom.
+  const isPage = () => isOverview() || isTree();
+  function el(tag, text, className) {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  }
+  function applyTransform() {
+    world.style.transform = `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`;
+    $('zoom-level').textContent = Math.round(transform.scale * 100) + '%';
+  }
+  function fit() {
+    if (isPage()) { transform = {scale: 1, x: 0, y: 0}; applyTransform(); return; }
+    transform = M.fitTransform(M.viewGraph(snapshot, view).nodes, view, viewport.clientWidth, viewport.clientHeight);
+    applyTransform();
+  }
+  function open() {
+    if (isPage()) { fit(); return; }
+    transform = M.openTransform(M.viewGraph(snapshot, view).nodes, view, viewport.clientWidth, viewport.clientHeight, selected);
+    applyTransform();
+  }
+  function zoom(factor) {
+    if (isPage()) return;
+    transform = M.zoomAt(transform, factor, viewport.clientWidth / 2, viewport.clientHeight / 2);
+    applyTransform();
+  }
+  function section(title, text) {
+    const block = el('section', undefined, 'detail-section');
+    block.append(el('h3', title));
+    if (text) block.append(el('p', text));
+    $('detail').append(block); return block;
+  }
+  function select(id, focus = false, reveal = false) {
+    selected = id;
+    const n = snapshot.nodes.find(n => n.id === id);
+    if (!n) return;
+    for (const button of nodes.querySelectorAll('button')) {
+      const active = button.dataset.id === id;
+      button.classList.toggle('selected', active);
+      button.setAttribute('aria-pressed', String(active));
+      if (active && focus) button.focus();
+    }
+    const detail = $('detail'); detail.replaceChildren();
+    detail.append(el('p', 'FOLLOW THE THREAD', 'eyebrow'), el('span', n.id + ' · ' + n.type, 'detail-id'), el('h2', n.title));
+    detail.append(el('span', n.status, 'node-status ' + n.status), el('p', n.summary, 'detail-summary'));
+    section('Why this choice', n.rationale);
+    if (n.alternatives.length) {
+      const block = section('Alternatives considered'); const ul = el('ul');
+      n.alternatives.forEach(a => ul.append(el('li', a))); block.append(ul);
+    }
+    if (n.evidence.length) {
+      const block = section('Evidence & limits');
+      n.evidence.forEach(e => {
+        const item = el('div', undefined, 'evidence-item');
+        item.append(el('span', e.kind, 'evidence-kind'), el('p', e.text), el('p', e.provenance, 'source'));
+        block.append(item);
+      });
+    }
+    const other = view === 'journey' ? 'system' : 'journey';
+    if (n.positions[other]) {
+      const block = section('See the connection');
+      const b = el('button', other === 'system' ? 'Open this system flow' : 'Return to this part of the arc', 'related-button');
+      b.addEventListener('click', () => { view = other; render(); select(id, true); }); block.append(b);
+    }
+    section('Source', n.provenance);
+    if (reveal && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 760px)').matches && typeof detail.scrollIntoView === 'function') detail.scrollIntoView({block: 'start', behavior: 'auto'});
+  }
+  function preview(node) {
+    const drawing = document.createElementNS(NS, 'svg');
+    drawing.setAttribute('viewBox', '0 0 216 88');
+    drawing.setAttribute('class', 'milestone-preview');
+    drawing.setAttribute('aria-hidden', 'true');
+    const relatedLinks = snapshot.edges.filter(e => e.source === node.id || e.target === node.id);
+    const relation = ['flows-to', 'leads-to', 'checks', 'informs', 'alternative-to'].find(type => relatedLinks.some(e => e.type === type));
+    const links = relatedLinks.filter(e => e.type === relation);
+    const captions = {'flows-to': 'System flow', 'leads-to': 'Decision sequence', 'checks': 'Evidence links', 'informs': 'Related context', 'alternative-to': 'Alternatives'};
+    const incoming = links.find(e => e.target === node.id && e.source !== node.id);
+    const outgoing = links.find(e => e.source === node.id && e.target !== node.id);
+    const ids = [...new Set([incoming && incoming.source, node.id, outgoing && outgoing.target].filter(Boolean))];
+    const positions = new Map(ids.map((id, i) => [id, {x: ids.length === 1 ? 108 : 30 + i * 156 / (ids.length - 1), y: 44}]));
+    links.filter(e => positions.has(e.source) && positions.has(e.target) && e.source !== e.target).forEach(e => {
+      const a = positions.get(e.source), b = positions.get(e.target);
+      const line = document.createElementNS(NS, 'line');
+      const direction = b.x > a.x ? 1 : -1;
+      for (const [key, value] of Object.entries({x1: a.x + direction * 20, y1: a.y, x2: b.x - direction * 20, y2: b.y})) line.setAttribute(key, value);
+      line.setAttribute('class', 'preview-link ' + relation); drawing.append(line);
+    });
+    ids.forEach(id => {
+      const related = snapshot.nodes.find(n => n.id === id), p = positions.get(id);
+      const mark = document.createElementNS(NS, 'g');
+      mark.setAttribute('transform', `translate(${p.x} ${p.y})`);
+      mark.setAttribute('class', id === node.id ? 'preview-mark focal' : 'preview-mark');
+      const shape = document.createElementNS(NS, related.type === 'decision' ? 'path' : 'rect');
+      if (related.type === 'decision') shape.setAttribute('d', 'M0 -19 L20 0 L0 19 L-20 0 Z');
+      else for (const [key, value] of Object.entries({x: -17, y: -14, width: 34, height: 28, rx: 2})) shape.setAttribute(key, value);
+      mark.append(shape);
+      if (related.type !== 'decision') {
+        const rule = document.createElementNS(NS, 'path'); rule.setAttribute('class', 'preview-rule'); rule.setAttribute('d', 'M-10 -5 H10 M-10 2 H6 M-10 9 H10'); mark.append(rule);
+      }
+      drawing.append(mark);
+    });
+    return {drawing, caption: captions[relation] || 'Recorded context'};
+  }
+  function treeStep(step) {
+    const row = el('div', undefined, 'tree-step');
+    const button = el('button', undefined, 'tree-question'); button.dataset.id = step.id;
+    button.append(el('span', step.id, 'tree-id'), el('span', step.question));
+    button.addEventListener('click', () => select(step.id, false, true));
+    const branches = el('ul', undefined, 'tree-branches');
+    step.branches.forEach(branch => {
+      const item = el('li', undefined, branch.taken ? 'tree-branch taken' : 'tree-branch');
+      item.append(el('span', branch.outcome, 'tree-outcome'), el('strong', branch.title));
+      if (branch.text) item.append(el('p', branch.text));
+      branches.append(item);
+    });
+    row.append(button, branches);
+    return row;
+  }
+  function render() {
+    const graph = M.viewGraph(snapshot, view);
+    const overview = isOverview(), tree = isTree(), page = isPage();
+    if (tree) graph.nodes = graph.nodes.filter(n => n.type === 'decision');
+    viewport.classList.toggle('overview', overview);
+    viewport.classList.toggle('tree', tree);
+    $('connections').hidden = page;
+    $('layout-controls').hidden = view !== 'journey' || tree;
+    $('zoom-controls').hidden = page;
+    $('overview-button').setAttribute('aria-pressed', String(journeyLayout === 'overview'));
+    $('connections-button').setAttribute('aria-pressed', String(journeyLayout === 'connections'));
+    nodes.replaceChildren(); svg.replaceChildren();
+    const defs = document.createElementNS(NS, 'defs');
+    const marker = document.createElementNS(NS, 'marker');
+    for (const [key,value] of Object.entries({id:'arrow',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'6',markerHeight:'6',orient:'auto-start-reverse'})) marker.setAttribute(key,value);
+    const arrow = document.createElementNS(NS, 'path');arrow.setAttribute('d','M 0 0 L 10 5 L 0 10 z');arrow.setAttribute('fill','#aeb9b6');marker.append(arrow);defs.append(marker);svg.append(defs);
+    (page ? [] : graph.edges).forEach(edge => {
+      const a = M.place(snapshot.nodes.find(n => n.id === edge.source).positions[view]);
+      const b = M.place(snapshot.nodes.find(n => n.id === edge.target).positions[view]);
+      let x1 = a.x + 248, y1 = a.y + 80, x2 = b.x, y2 = b.y + 80;
+      if (Math.abs(a.x - b.x) < 40) {x1 = a.x + 124; y1 = a.y + 160; x2 = b.x + 124; y2 = b.y;}
+      if (b.x < a.x) {x1 = a.x; x2 = b.x + 248;}
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('class', 'edge ' + edge.type);path.setAttribute('marker-end','url(#arrow)');
+      const mid = (x1 + x2) / 2;
+      path.setAttribute('d', Math.abs(a.x - b.x) < 40 ? `M${x1} ${y1} C${x1} ${y1+45},${x2} ${y2-45},${x2} ${y2}` : `M${x1} ${y1} C${mid} ${y1},${mid} ${y2},${x2} ${y2}`);
+      svg.append(path);
+      const label = document.createElementNS(NS, 'text');
+      label.setAttribute('class', 'edge-label'); label.setAttribute('text-anchor', 'middle');
+      const lines = M.wrapLabel(edge.label);
+      lines.forEach((line, i) => {
+        const span = document.createElementNS(NS, 'tspan');
+        span.setAttribute('x', (x1+x2)/2); span.setAttribute('y', (y1+y2)/2 - 9 - (lines.length - 1 - i) * 15);
+        span.textContent = line; label.append(span);
+      });
+      svg.append(label);
+    });
+    if (tree) {
+      M.decisionTree(snapshot).forEach(step => nodes.append(treeStep(step)));
+      if (!graph.nodes.length) nodes.append(el('p', 'No decisions recorded yet.'));
+    } else graph.nodes.forEach(n => {
+      const button = el('button', undefined, 'graph-node' + (overview ? ' milestone-card' : '')); button.dataset.id = n.id;
+      if (!overview) { const p = M.place(n.positions[view]); button.style.left = p.x + 'px'; button.style.top = p.y + 'px'; }
+      button.setAttribute('aria-label', n.title + ', ' + n.type + ', ' + n.status);
+      const meta = el('span', undefined, 'node-meta');
+      meta.append(el('span', n.type), el('span', n.status, 'node-status ' + n.status));
+      button.append(meta, el('span', n.title, 'node-title'));
+      if (overview) { const sketch = preview(n); button.append(el('span', sketch.caption, 'preview-caption'), sketch.drawing); }
+      button.append(el('span', n.summary, 'node-summary'));
+      button.addEventListener('click', () => select(n.id, false, true));
+      button.addEventListener('keydown', event => {
+        if (!['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(event.key)) return;
+        event.preventDefault();
+        const index = graph.nodes.findIndex(item => item.id === n.id);
+        const direction = ['ArrowRight','ArrowDown'].includes(event.key) ? 1 : -1;
+        select(graph.nodes[(index + direction + graph.nodes.length) % graph.nodes.length].id, true);
+      });
+      nodes.append(button);
+    });
+    $('page-title').textContent = snapshot.project.title; $('subtitle').textContent = snapshot.project.description;
+    $('project-name').textContent = snapshot.project.id;
+    $('dataset-label').textContent = snapshot.project.dataset === 'synthetic' ? 'Synthetic example' : 'Imported project snapshot';
+    $('revision-label').textContent = snapshot.project.revision + (snapshot.project.revisedAt ? ' · ' + snapshot.project.revisedAt : ' · time not recorded');
+    $('view-label').textContent = tree ? 'DECISION TREE' : view === 'journey' ? 'PROJECT ARC' : 'SYSTEM FLOW';
+    $('node-count').textContent = graph.nodes.length + (tree ? ' decisions' : overview ? ' recorded moments' : ' connected points');
+    $('canvas-hint').textContent = page ? '' : 'Drag to explore, or press Fit to see it all. Select a card for its reasoning.';
+    viewport.setAttribute('aria-label', tree ? 'Decision tree. Tab to a decision and select it for its details.' : overview ? 'Project arc. Tab to cards and select one for its reasoning.' : 'Connected system diagram. On canvas, arrows pan, plus and minus zoom, zero fits.');
+    document.querySelectorAll('.view-button').forEach(b => {const active = b.dataset.view === (tree ? 'tree' : view);b.classList.toggle('active', active);b.setAttribute('aria-pressed', String(active));});
+    if (graph.nodes.length && !graph.nodes.some(n => n.id === selected)) selected = graph.nodes[0].id;
+    select(selected); open();
+  }
+  $('overview-button').addEventListener('click', () => {journeyLayout = 'overview'; render();});
+  $('connections-button').addEventListener('click', () => {journeyLayout = 'connections'; render();});
+  document.querySelectorAll('.view-button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.view === 'tree') { view = 'journey'; journeyLayout = 'tree'; }
+    else { view = b.dataset.view; if (journeyLayout === 'tree') journeyLayout = 'overview'; }
+    render();
+  }));
+  $('zoom-in').addEventListener('click', () => zoom(1.2)); $('zoom-out').addEventListener('click', () => zoom(1/1.2)); $('fit').addEventListener('click', fit);
+  viewport.addEventListener('pointerdown', e => {
+    if (isPage()) return;
+    if (e.target.closest('button') || e.button !== 0) return;
+    drag = {x:e.clientX,y:e.clientY,tx:transform.x,ty:transform.y,id:e.pointerId};
+    viewport.setPointerCapture(e.pointerId);viewport.classList.add('dragging');
+  });
+  viewport.addEventListener('pointermove', e => {if(!drag)return;transform.x=drag.tx+e.clientX-drag.x;transform.y=drag.ty+e.clientY-drag.y;applyTransform();});
+  const endDrag = () => {drag=null;viewport.classList.remove('dragging');};
+  viewport.addEventListener('pointerup',endDrag);viewport.addEventListener('pointercancel',endDrag);
+  viewport.addEventListener('keydown',e=>{
+    if (e.target !== viewport || isPage()) return;
+    if (e.key==='+' || e.key==='=') zoom(1.2); else if(e.key==='-')zoom(1/1.2);else if(e.key==='0')fit();
+    else if(e.key.startsWith('Arrow')){const delta=45;transform.x+=e.key==='ArrowLeft'?delta:e.key==='ArrowRight'?-delta:0;transform.y+=e.key==='ArrowUp'?delta:e.key==='ArrowDown'?-delta:0;applyTransform();}
+    else return;e.preventDefault();
+  });
+  $('import-button').addEventListener('click',()=>$('file-input').click());
+  $('file-input').addEventListener('change',async e=>{
+    const file=e.target.files[0];if(!file)return;
+    try{
+      if(file.size>1024*1024)throw new Error('Snapshot must be smaller than 1 MB.');
+      const result=M.importSnapshot(snapshot,await file.text());
+      if(result.error)throw new Error(result.error);
+      snapshot=result.snapshot;selected=null;render();
+      $('import-status').textContent='Snapshot loaded locally. Nothing was uploaded.';$('import-status').className='success';
+    }catch(error){$('import-status').textContent='Could not import: '+error.message+' Your current board is unchanged.';$('import-status').className='';}
+    e.target.value='';
+  });
+  new ResizeObserver(open).observe(viewport);
+  render();
+})();
+
+</script>
+</body>
+</html>
